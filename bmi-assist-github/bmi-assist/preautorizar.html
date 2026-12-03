@@ -1,0 +1,270 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>BMI Preaprobación en línea</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: una columna centrada tipo app, barra azul BMI con pasos, tarjeta blanca */
+:root{--bmi:#0047BB;--bmi-ink:#00338A;--bg:#F3F5F8;--card:#FFFFFF;--fg:#0E1116;--muted:#5B6472;--line:#DCE1E8;--soft:#EEF2F7;--ok:#127A4B;--ok-bg:#E3F4EB;--err:#B42318;--err-bg:#FDECEA;--warn:#8A5A00;--warn-bg:#FFF6E0;--warn-line:#F0D9A0;--info-bg:#E6EEFB;--on-bmi:#FFFFFF;
+--display:"Sora",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bmi:#3B7BEA;--bmi-ink:#8CB3F5;--bg:#0D1117;--card:#161B24;--fg:#EEF1F5;--muted:#9AA4B2;--line:#2A3240;--soft:#1E2531;--ok:#5FD39A;--ok-bg:#12301F;--err:#F2877D;--err-bg:#3A1A17;--warn:#F0B95A;--warn-bg:#2E2412;--warn-line:#5A4419;--info-bg:#17284A;color-scheme:dark}}
+:root[data-theme="dark"]{--bmi:#3B7BEA;--bmi-ink:#8CB3F5;--bg:#0D1117;--card:#161B24;--fg:#EEF1F5;--muted:#9AA4B2;--line:#2A3240;--soft:#1E2531;--ok:#5FD39A;--ok-bg:#12301F;--err:#F2877D;--err-bg:#3A1A17;--warn:#F0B95A;--warn-bg:#2E2412;--warn-line:#5A4419;--info-bg:#17284A;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;padding-block:32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.app{max-width:520px;margin:0 auto}
+.top{background:var(--bmi);color:var(--on-bmi);border-radius:14px 14px 0 0;padding:18px 20px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.brand b{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:.5px}
+.brand span{font-size:13px;opacity:.85}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
+.steps div{font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.steps div::before{content:"";display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.3);margin-bottom:6px}
+.steps div.on::before{background:#fff}
+.steps div:not(.on){opacity:.7}
+.panel{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:24px 20px}
+h1{font-family:var(--display);font-weight:600;font-size:22px;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 8px;font-size:14px}
+label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin:16px 0 6px}
+input,select{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;padding:0 12px}
+input:focus,select:focus{outline:2px solid var(--bmi);outline-offset:1px;border-color:var(--bmi)}
+.field{position:relative}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:8px;z-index:5;overflow:hidden;max-height:300px;overflow-y:auto}
+.sug button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;font:inherit;color:var(--fg);cursor:pointer}
+.sug button:last-child{border-bottom:0}
+.sug button:hover,.sug button:focus{background:var(--soft);outline:none}
+.sug small{display:block;color:var(--muted);font-size:12px}
+.err{color:var(--err);font-size:13px;margin-top:4px}
+.pol{display:flex;gap:16px;flex-wrap:wrap;background:var(--soft);border-radius:8px;padding:12px 14px;margin-top:12px;font-size:14px}
+.pol span{color:var(--muted);font-size:12px;display:block}
+.pol b{font-weight:600}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.C{background:var(--ok-bg);color:var(--ok)}.pill.R{background:var(--info-bg);color:var(--bmi-ink)}.pill.V{background:var(--warn-bg);color:var(--warn)}.pill.N{background:var(--err-bg);color:var(--err)}
+.icdinfo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}
+.primary{width:100%;height:46px;margin-top:24px;background:var(--bmi);color:var(--on-bmi);border:0;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.primary:hover{filter:brightness(1.08)}
+.ghost{width:100%;height:42px;margin-top:8px;background:none;color:var(--fg);border:1px solid var(--line);border-radius:8px;font:inherit;cursor:pointer}
+.primary:focus-visible,.ghost:focus-visible{outline:2px solid var(--bmi-ink);outline-offset:2px}
+dl{margin:8px 0 0}
+.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row dt{color:var(--muted);font-size:14px;flex:none}
+.row dd{margin:0;text-align:right;font-weight:500;min-width:0}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.money div{background:var(--soft);border-radius:10px;padding:12px 14px}
+.money .full{grid-column:1/-1;background:var(--fg);color:var(--bg)}
+.money span{display:block;font-size:12px;color:var(--muted)}
+.money .full span{color:inherit;opacity:.75}
+.money b{font-family:var(--display);font-weight:600;font-size:20px;font-variant-numeric:tabular-nums}
+.money .ok b{color:var(--ok)}
+.done{text-align:center}
+.check{width:56px;height:56px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;margin:0 auto 12px;font-size:28px}
+.code{font-family:var(--display);font-size:13px;letter-spacing:.06em;color:var(--muted)}
+.mail{border:1px solid var(--line);border-radius:10px;margin-top:20px;text-align:left;overflow:hidden}
+.mail header{background:var(--soft);padding:10px 14px;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.mail div{padding:14px;font-size:14px;line-height:1.7}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
+.alert{display:flex;gap:12px;align-items:flex-start;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--fg);border-radius:10px;padding:14px;font-size:14px}
+.alert b{color:var(--warn);font-weight:600}
+.ai{width:24px;height:24px;border-radius:50%;background:var(--warn);color:var(--warn-bg);display:grid;place-items:center;font-weight:600;flex:none}
+.redir{text-align:center}
+.spin{width:56px;height:56px;border-radius:50%;border:4px solid var(--soft);border-top-color:var(--bmi);margin:28px auto 14px;animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stat{font-size:14px;color:var(--muted);min-height:21px;margin:0}
+.bar{height:4px;background:var(--soft);border-radius:2px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--bmi);transition:width .9s ease}
+.chat{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.chead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--bmi);color:var(--on-bmi);display:grid;place-items:center;font-weight:600;font-size:12px;position:relative;flex:none}
+.av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid var(--soft)}
+.av.bot{background:var(--fg);color:var(--bg)}
+.chead b{display:block;font-size:14px;font-weight:600}.chead small{font-size:12px;color:var(--muted)}
+.log{height:400px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--card)}
+.msg{max-width:84%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;animation:pop .2s ease}
+.msg.agent{background:var(--soft);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.bot{background:var(--soft);align-self:flex-start;border-bottom-left-radius:4px;border:1px dashed var(--line)}
+.msg .who{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.msg.me{background:var(--bmi);color:var(--on-bmi);align-self:flex-end;border-bottom-right-radius:4px}
+.msg time{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.sys{align-self:center;font-size:12px;color:var(--muted);text-align:center}
+.xfer{align-self:stretch;display:flex;align-items:center;gap:10px;justify-content:center;font-size:13px;color:var(--muted);padding:6px 0}
+.xfer .s{width:18px;height:18px;border-radius:50%;border:3px solid var(--soft);border-top-color:var(--bmi);animation:sp .9s linear infinite}
+.doc{display:flex;gap:8px;align-items:center}.doc i{font-style:normal;background:rgba(255,255,255,.22);border-radius:6px;padding:3px 6px;font-size:11px;font-weight:600}
+.rev{align-self:stretch;border:1px solid var(--ok);background:var(--ok-bg);border-radius:10px;padding:10px 12px;font-size:13px;animation:pop .2s ease}
+.rev b{font-weight:600}.rev ul{margin:6px 0 0;padding:0;list-style:none}.rev li::before{content:"✓  ";color:var(--ok);font-weight:600}
+.typing{align-self:flex-start;background:var(--soft);border-radius:14px;padding:12px 14px;display:flex;gap:4px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bl 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+.opts{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-top:1px solid var(--line);min-height:62px;background:var(--card)}
+.opts button{border:1px solid var(--bmi);color:var(--bmi-ink);background:var(--card);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.opts button:hover{background:var(--soft)}
+.opts button:focus-visible{outline:2px solid var(--bmi);outline-offset:2px}
+.wait{font-size:13px;color:var(--muted);align-self:center}
+@media (prefers-reduced-motion:reduce){.spin,.xfer .s,.typing span,.msg,.rev{animation:none}.bar i{transition:none}}
+@media (max-width:420px){.money{grid-template-columns:1fr}.steps div{font-size:10px}}
+</style>
+
+<div class="app">
+  <div class="top">
+    <div class="brand"><b>BMI</b><span>Preaprobación en línea</span></div>
+    <div class="steps" id="steps"><div>Registro</div><div>Solicitud</div><div>Resumen</div><div>Confirmación</div></div>
+  </div>
+  <div class="panel" id="app"></div>
+  <p class="foot">Demo con datos de ejemplo. Los ICD vienen del catálogo de la org; la regla de cobertura es simulada. No se envían correos reales.</p>
+</div>
+
+<script>
+const H=["Hospital General Plaza de la Salud","CEDIMAT","Centro Médico Moderno","Centro Médico Real","Clínica Abreu","Hospiten Santo Domingo","Hospiten Bávaro","Centro Médico Cibao","HOMS - Hospital Metropolitano de Santiago","Clínica Corazones Unidos","Referencia Laboratorio Clínico","Amadita Laboratorio Clínico"];
+const P=[{c:"CON-001",n:"Consulta médico general",t:"Consulta",m:60},{c:"CON-002",n:"Consulta con especialista",t:"Consulta",m:95},{c:"LAB-101",n:"Hemograma completo",t:"Laboratorio",m:18},{c:"LAB-102",n:"Glucosa en ayunas",t:"Laboratorio",m:8},{c:"LAB-103",n:"Perfil lipídico",t:"Laboratorio",m:30},{c:"LAB-104",n:"Examen de orina",t:"Laboratorio",m:10},{c:"IMG-201",n:"Rayos X de tórax",t:"Imagen",m:55},{c:"IMG-202",n:"Sonografía abdominal",t:"Imagen",m:110},{c:"IMG-901",n:"Examen PEP",t:"Imagen",m:1450,ag:true},{c:"MED-301",n:"Amoxicilina 500 mg (21 cáps.)",t:"Medicamento",m:15},{c:"MED-302",n:"Losartán 50 mg (30 tab.)",t:"Medicamento",m:22}];
+const C=[{n:"María Fernanda Pérez",p:"BMI-DO-104582",pl:"BMI Plan Oro",cv:90},{n:"José Antonio Reyes",p:"BMI-DO-208311",pl:"BMI Plan Plata",cv:80},{n:"Carmen Luisa Martínez",p:"BMI-DO-117904",pl:"BMI Plan Platino",cv:100},{n:"Luis Manuel Gómez",p:"BMI-DO-309275",pl:"BMI Plan Básico",cv:70},{n:"Ana Gabriela Santos",p:"BMI-DO-221460",pl:"BMI Plan Oro",cv:90},{n:"Pedro Rafael Jiménez",p:"BMI-DO-145093",pl:"BMI Plan Plata",cv:80}];
+const ST={C:"Cubierto",R:"Rutina",V:"Requiere revisión",N:"No cubierto"};
+const I=[
+["I10","Hipertensión esencial (primaria)","C"],["J00","Rinofaringitis aguda (resfriado común)","C"],["A09","Diarrea y gastroenteritis de presunto origen infeccioso","C"],["J069","Infección aguda de las vías respiratorias superiores, no especificada","C"],["N390","Infección de vías urinarias, sitio no especificado","C"],["M545","Lumbago no especificado","C"],["M542","Cervicalgia","C"],["J02","Faringitis aguda","C"],["E039","Hipotiroidismo, no especificado","C"],["R10","Dolor abdominal y pélvico","C"],["K29","Gastritis y duodenitis","C"],["E78","Trastornos del metabolismo de las lipoproteínas y otras lipidemias","C"],["M544","Lumbago con ciática","C"],["J30","Rinitis alérgica y vasomotora","C"],["K30","Dispepsia","C"],["E11","Diabetes mellitus no insulinodependiente","C"],["M751","Síndrome del manguito rotatorio","C"],["N760","Vaginitis aguda","C"],["J01","Sinusitis aguda","C"],["N40","Hiperplasia de la próstata","C"],["J20","Bronquitis aguda","C"],["M23","Trastorno interno de la rodilla","C"],["S934","Esguinces y torceduras del tobillo","C"],["K21","Enfermedad del reflujo gastroesofágico","C"],["R51","Cefalea","C"],["H10","Conjuntivitis","C"],["J45","Asma","C"],["G43","Migraña","C"],["R509","Fiebre, no especificada","C"],["D50","Anemias por deficiencia de hierro","C"],["E55","Deficiencia de vitamina D","C"],["K58","Síndrome del colon irritable","C"],["N200","Cálculo del riñón","C"],["K35","Apendicitis aguda","C"],["M771","Epicondilitis lateral","C"],["J03","Amigdalitis aguda","C"],["E782","Hiperlipidemia mixta","C"],
+["Z000","Examen médico general","R"],["Z001","Control de salud de rutina del niño","R"],["Z014","Examen ginecológico general (de rutina)","R"],["Z010","Examen de ojos y de la visión","R"],["Z34","Supervisión de embarazo normal","R"],["Z278","Necesidad de inmunización contra otras combinaciones de enfermedades infecciosas","R"],["Z108","Otros controles generales de salud de rutina","R"],
+["C50","Tumor maligno de la mama","V","Diagnóstico oncológico: requiere informe del oncólogo"],["C61","Tumor maligno de la próstata","V","Diagnóstico oncológico: requiere informe del oncólogo"],["C73","Tumor maligno de la glándula tiroides","V","Diagnóstico oncológico: requiere informe del oncólogo"],["F840","Autismo en la niñez","V","Terapias de neurodesarrollo con límite anual de sesiones"],["G40","Epilepsia","V","Condición crónica sujeta a validación de preexistencia"],["M511","Trastornos de disco lumbar con radiculopatía","V","Posible indicación quirúrgica: requiere informe médico"],["S832","Desgarro de meniscos, presente","V","Posible indicación quirúrgica: requiere informe médico"],["K80","Colelitiasis","V","Posible indicación quirúrgica: requiere informe médico"],["H25","Catarata senil","V","Procedimiento con período de espera según el plan"],["M05","Artritis reumatoide seropositiva","V","Condición crónica sujeta a validación de preexistencia"],["E041","Nódulo tiroideo solitario no tóxico","V","Requiere estudios previos para confirmar indicación"],
+["L70","Acné","N","Tratamientos dermatológicos estéticos excluidos del plan"],["J342","Desviación del tabique nasal","N","Cirugía nasal excluida salvo indicación funcional documentada"],["Z012","Examen odontológico","N","La atención dental no está incluida en la cobertura médica"],["E282","Síndrome de ovario poliquístico","N","Diagnóstico dentro del período de espera del plan"]
+].map(([c,d,s,r])=>({c,d,s,r}));
+const S={step:0,user:"",email:"",hosp:"",proc:null,cli:null,icd:null,code:null,flow:"auto",route:"C",caseNo:null,approver:null,run:0};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const usd=v=>"US$ "+v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pill=s=>`<span class="pill ${s}">${ST[s]}</span>`;
+function calc(){const m=S.proc.m;S.ap=Math.round(m*S.cli.cv)/100;S.df=Math.round((m-S.ap)*100)/100}
+function reset(){S.run++;Object.assign(S,{step:1,hosp:"",proc:null,cli:null,icd:null,code:null,flow:"auto",route:"C",caseNo:null,approver:null});render()}
+function steps(){const n=typeof S.step==="number"?S.step:2,k=$("steps").children;k[2].textContent=S.flow==="agent"?"Asistente":"Resumen";[...k].forEach((d,i)=>d.className=i<=n?"on":"")}
+function ac(inp,box,list,label,meta,pick,clear){
+  const i=$(inp),b=$(box);
+  const close=()=>{b.hidden=true;b.innerHTML=""};
+  i.addEventListener("input",()=>{clear();const q=i.value.trim().toLowerCase();close();if(!q)return;
+    const r=list.filter(x=>label(x).toLowerCase().includes(q)).slice(0,8);if(!r.length)return;
+    r.forEach(x=>{const o=document.createElement("button");o.type="button";o.innerHTML=esc(label(x))+(meta?`<small>${meta(x)}</small>`:"");
+      o.onclick=()=>{i.value=label(x);close();pick(x)};b.appendChild(o)});b.hidden=false});
+  i.addEventListener("blur",()=>setTimeout(close,150));
+}
+function render(){steps();const a=$("app");
+if(S.step===0){
+a.innerHTML=`<h1>Registro del proveedor</h1><p class="sub">Ingresa tus datos para iniciar la solicitud.</p>
+<label for="nm">Nombre completo</label><input id="nm" placeholder="Laura Méndez" value="${esc(S.user)}"><div class="err" id="e1"></div>
+<label for="em">Correo electrónico</label><input id="em" type="email" placeholder="laura@clinica.com" value="${esc(S.email)}"><div class="err" id="e2"></div>
+<button class="primary" id="go">Continuar</button>`;
+$("nm").oninput=()=>$("e1").textContent="";$("em").oninput=()=>$("e2").textContent="";
+$("go").onclick=()=>{const n=$("nm").value.trim(),e=$("em").value.trim();let ok=true;
+ if(!n){$("e1").textContent="Ingresa tu nombre";ok=false}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){$("e2").textContent="Ingresa un correo válido";ok=false}
+ if(ok){S.user=n;S.email=e;S.step=1;render()}};
+}
+else if(S.step===1){
+const icdLabel=x=>x.c+" · "+x.d;
+a.innerHTML=`<h1>Nueva solicitud</h1><p class="sub">Hola, ${esc(S.user)}. Completa los datos del servicio.</p>
+<label for="hs">Hospital o clínica</label><div class="field"><input id="hs" placeholder="Escribe para buscar" autocomplete="off" value="${esc(S.hosp)}"><div class="sug" id="hsb" hidden></div></div><div class="err" id="e1"></div>
+<label for="pr">Procedimiento</label><select id="pr"><option value="">Selecciona un procedimiento</option>${["Consulta","Laboratorio","Imagen","Medicamento"].map(g=>`<optgroup label="${g}">${P.filter(p=>p.t===g).map(p=>`<option value="${p.c}"${S.proc&&S.proc.c===p.c?" selected":""}>${p.c} · ${p.n}</option>`).join("")}</optgroup>`).join("")}</select><div class="err" id="e2"></div>
+<label for="ic">Diagnóstico (ICD)</label><div class="field"><input id="ic" placeholder="Código o descripción, por ejemplo J00 o lumbago" autocomplete="off" value="${S.icd?esc(icdLabel(S.icd)):""}"><div class="sug" id="icb" hidden></div></div><div class="err" id="e4"></div><div id="icdi"></div>
+<label for="cl">Paciente</label><div class="field"><input id="cl" placeholder="Escribe el nombre del asegurado" autocomplete="off" value="${S.cli?esc(S.cli.n):""}"><div class="sug" id="clb" hidden></div></div><div class="err" id="e3"></div>
+<div id="pol"></div>
+<button class="primary" id="go">Validar solicitud</button><button class="ghost" id="bk">Atrás</button>`;
+const showPol=()=>{$("pol").innerHTML=S.cli?`<div class="pol"><div><span>Póliza</span><b>${S.cli.p}</b></div><div><span>Plan</span><b>${S.cli.pl}</b></div><div><span>Cobertura</span><b>${S.cli.cv}%</b></div></div>`:""};showPol();
+const showIcd=()=>{$("icdi").innerHTML=S.icd?`<div class="icdinfo">${pill(S.icd.s)}${S.icd.r?`<span>${esc(S.icd.r)}</span>`:""}</div>`:""};showIcd();
+ac("hs","hsb",H,x=>x,null,x=>{S.hosp=x;$("e1").textContent=""},()=>{S.hosp=""});
+ac("ic","icb",I,icdLabel,x=>pill(x.s),x=>{S.icd=x;$("e4").textContent="";showIcd()},()=>{if(S.icd){S.icd=null;showIcd()}});
+ac("cl","clb",C,x=>x.n,x=>esc(x.p),x=>{S.cli=x;$("e3").textContent="";showPol()},()=>{if(S.cli){S.cli=null;showPol()}});
+$("pr").onchange=()=>{S.proc=P.find(p=>p.c===$("pr").value)||null;$("e2").textContent=""};
+$("bk").onclick=()=>{S.step=0;render()};
+$("go").onclick=()=>{let ok=true;
+ if(!S.hosp){$("e1").textContent="Selecciona un hospital de la lista";ok=false}
+ if(!S.proc){$("e2").textContent="Selecciona un procedimiento";ok=false}
+ if(!S.icd){$("e4").textContent="Selecciona un diagnóstico de la lista";ok=false}
+ if(!S.cli){$("e3").textContent="Selecciona un paciente de la lista";ok=false}
+ if(!ok)return;
+ S.route=S.icd.s==="N"?"N":(S.proc.ag||S.icd.s==="V")?"V":"C";
+ if(S.route==="C"){S.flow="auto";S.step=2}else{S.flow="agent";S.step="redirect"}render()};
+}
+else if(S.step==="redirect"){
+const t=++S.run;S.caseNo=S.caseNo||"CS-"+String(Date.now()%1000000).padStart(6,"0");
+const why=S.route==="N"?`<b>Este diagnóstico no tiene cobertura automática</b><br>${esc(S.icd.c)} · ${esc(S.icd.d)}: ${esc(S.icd.r)}.`
+ :S.proc.ag?`<b>Este examen requiere evaluación de un agente</b><br>${S.proc.n} no tiene una tarifa pactada en la red.`
+ :`<b>Esta solicitud requiere revisión</b><br>${esc(S.icd.c)} · ${esc(S.icd.r)}.`;
+a.innerHTML=`<div class="alert" role="status"><span class="ai" aria-hidden="true">!</span><div>${why}<br>Te estamos redirigiendo para atender tu caso.</div></div>
+<div class="redir"><div class="spin" aria-hidden="true"></div><p class="stat" id="st" aria-live="polite">Analizando la solicitud…</p><div class="bar"><i id="br"></i></div></div>
+<button class="ghost" id="bk" style="margin-top:24px">Cancelar</button>`;
+$("bk").onclick=()=>{S.run++;S.step=1;render()};
+const st=[["Creando caso "+S.caseNo+"…",25],["Validando cobertura del diagnóstico…",50],["Te atenderemos en breve…",80],["Conectando con el asistente de preautorizaciones…",100]];
+(async()=>{await sleep(RM?200:900);for(const [txt,p] of st){if(t!==S.run)return;$("st").textContent=txt;$("br").style.width=p+"%";await sleep(RM?400:1300)}if(t!==S.run)return;S.step="chat";render()})();
+}
+else if(S.step==="chat"){
+const t=++S.run;let who="bot",docs=false;
+a.innerHTML=`<div class="chat"><div class="chead" id="ch"></div>
+<div class="log" id="log" aria-live="polite"></div><div class="opts" id="op"></div></div>
+<p class="note">Caso ${S.caseNo} · chat en vivo simulado</p>`;
+const log=$("log"),op=$("op"),live=()=>t===S.run;
+const head=()=>{$("ch").innerHTML=who==="bot"?`<div class="av bot" aria-hidden="true">IA</div><div><b>Asistente virtual BMI</b><small>Preautorizaciones · Respuesta automática</small></div>`:`<div class="av" aria-hidden="true">CR</div><div><b>Carolina Rosario</b><small>Agente BMI · Preautorizaciones · En línea</small></div>`};head();
+const now=()=>new Date().toLocaleTimeString("es-DO",{hour:"numeric",minute:"2-digit"});
+const add=(cls,html)=>{const d=document.createElement("div");d.className=cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
+const sys=h=>add("sys",h);
+const say=async h=>{if(!live())return false;const nm=who==="bot"?"Asistente virtual":"Carolina";op.innerHTML=`<span class="wait">${nm} está escribiendo…</span>`;const ty=add("typing","<span></span><span></span><span></span>");await sleep(RM?300:Math.min(700+h.length*14,2200));if(!live())return false;ty.remove();add("msg "+(who==="bot"?"bot":"agent"),`<span class="who">${who==="bot"?"Asistente virtual":"Carolina · Agente"}</span>`+h+`<time>${now()}</time>`);return true};
+const choose=list=>{if(!live())return;op.innerHTML="";list.forEach(([label,fn,html])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>{op.innerHTML="";add("msg me",(html||esc(label))+`<time>${now()}</time>`);fn()};op.appendChild(b)})};
+const docHtml=`<span class="doc"><i>PDF</i>Orden_e_informe_medico.pdf</span>`;
+const icdTxt=`${esc(S.icd.c)} · ${esc(S.icd.d)}`;
+async function review(){await sleep(RM?200:900);if(!live())return false;docs=true;
+ add("rev","<b>Revisión automática del documento</b><ul><li>Orden médica legible</li><li>Diagnóstico coincide con "+esc(S.icd.c)+"</li><li>Firma y sello del médico</li><li>Fecha vigente</li></ul>");return true}
+async function transfer(){if(!await say("Te transfiero con un agente. Va con el historial de esta conversación"+(docs?" y los documentos revisados.":".")))return;
+ op.innerHTML="";const x=add("xfer",'<span class="s" aria-hidden="true"></span><span>Transfiriendo a un agente. Te atenderá en breve…</span>');await sleep(RM?400:2800);if(!live())return;x.remove();
+ who="agent";head();sys("Carolina Rosario se unió al chat");agent()}
+async function attachBot(){if(!await say("Recibido. Lo paso por la revisión automática de documentos."))return;if(!await review())return;
+ if(!await say("Los documentos están completos. Por el tipo de caso, un agente debe confirmar la aprobación."))return;transfer()}
+async function coverBot(){if(!await say(`Tu ${S.cli.pl} cubre al ${S.cli.cv}% las consultas, laboratorios e imágenes de diagnósticos cubiertos dentro de la red. Este diagnóstico tiene esta condición: ${esc(S.icd.r)}.`))return;botMenu()}
+function botMenu(){S.route==="N"
+ ?choose([["Solicitar revisión con un agente",transfer],["¿Qué cubre mi plan?",coverBot],["Finalizar",()=>end("Solicitud cerrada sin cobertura")]])
+ :choose([["Adjuntar orden e informe médico",attachBot,docHtml],["Hablar con un agente",transfer],["Prefiero una llamada",call]])}
+async function call(){if(!await say(`Claro. Te llamamos en los próximos minutos al número registrado. El caso ${S.caseNo} queda abierto con este historial.`))return;
+ choose([["Mejor sigo por chat",async()=>{if(await say("Perfecto, sigo aquí contigo."))who==="bot"?botMenu():agentMenu()}],["Finalizar chat",()=>end("Caso pendiente de llamada")]])}
+async function agent(){
+ if(!await say(`Hola ${esc(S.user)}, soy Carolina, del equipo de preautorizaciones de BMI. Ya tengo el historial del asistente.`))return;
+ if(S.route==="N"){if(!await say(`Confirmo que ${icdTxt} tiene esta condición en el ${S.cli.pl}: ${esc(S.icd.r)}. Puedo registrar una solicitud de excepción para el comité médico. La respuesta llega en 48 horas a ${esc(S.email)}.`))return;
+  return choose([["Registrar excepción",async()=>{if(await say(`Listo, registré la excepción en el caso ${S.caseNo}. Adjunta cualquier informe adicional respondiendo el correo.`))end("Caso enviado a comité médico")}],["Prefiero una llamada",call],["Finalizar",()=>end("Solicitud cerrada sin cobertura")]])}
+ agentMenu()}
+async function agentMenu(){
+ if(!docs){if(!await say("Para aprobarlo necesito la orden y el informe médico."))return;
+  return choose([["Adjuntar orden e informe médico",async()=>{if(!await say("Recibido, lo reviso."))return;if(!await review())return;agentMenu()},docHtml],["Prefiero una llamada",call]])}
+ if(!await say(`Revisé los documentos y la cobertura de ${S.cli.pl}. ¿Confirmas que se realizará en ${esc(S.hosp)}?`))return;
+ choose([["Sí, confirmo",approve],["Cambiar hospital",()=>{S.run++;S.step=1;render()}]])}
+async function approve(){calc();S.code="PA-"+Date.now().toString().slice(-7);S.approver="Carolina Rosario, agente BMI";
+ if(!await say(`Aprobé la preautorización ${S.code} por ${usd(S.ap)}. El asegurado paga ${usd(S.df)}. Te envié el detalle a ${esc(S.email)}.`))return;
+ sys("Caso "+S.caseNo+" resuelto");choose([["Ver confirmación",()=>{S.run++;S.step=3;render()}]])}
+async function end(txt){if(!await say("Gracias por escribirnos. Que tengas buen día."))return;sys("Chat finalizado · "+txt+" · "+S.caseNo);op.innerHTML="";const b=document.createElement("button");b.type="button";b.textContent="Nueva solicitud";b.onclick=reset;op.appendChild(b)}
+(async()=>{sys(`Caso ${S.caseNo} creado · Preautorizaciones`);await sleep(RM?200:600);if(!live())return;
+ if(!await say(`Hola ${esc(S.user)}, soy el asistente virtual de BMI. Revisé la solicitud de ${S.proc.n} para ${esc(S.cli.n)} (póliza ${S.cli.p}) con diagnóstico ${icdTxt}.`))return;
+ const m=S.route==="N"?`Según las condiciones del plan, este diagnóstico no tiene cobertura: ${esc(S.icd.r)}. ¿Cómo quieres continuar?`
+  :S.proc.ag?"Este examen no tiene tarifa pactada en la red, así que necesita validación. Puedo revisar los documentos ahora mismo."
+  :`Este caso necesita validación adicional: ${esc(S.icd.r)}. Puedo revisar los documentos ahora mismo.`;
+ if(!await say(m))return;botMenu()})();
+}
+else if(S.step===2){
+calc();S.code=S.code||"PA-"+Date.now().toString().slice(-7);S.approver=null;
+a.innerHTML=`<h1>Resumen</h1><p class="sub">El diagnóstico y el procedimiento califican para aprobación automática.</p>
+<dl>
+<div class="row"><dt>Asegurado</dt><dd>${esc(S.cli.n)}</dd></div>
+<div class="row"><dt>Póliza</dt><dd>${S.cli.p}</dd></div>
+<div class="row"><dt>Plan</dt><dd>${S.cli.pl} · ${S.cli.cv}%</dd></div>
+<div class="row"><dt>Proveedor</dt><dd>${esc(S.user)}</dd></div>
+<div class="row"><dt>Hospital o clínica</dt><dd>${esc(S.hosp)}</dd></div>
+<div class="row"><dt>Procedimiento</dt><dd>${S.proc.c} · ${S.proc.n}</dd></div>
+<div class="row"><dt>Diagnóstico</dt><dd>${esc(S.icd.c)} · ${esc(S.icd.d)}<br>${pill(S.icd.s)}</dd></div>
+</dl>
+<div class="money"><div><span>Monto del procedimiento</span><b>${usd(S.proc.m)}</b></div><div class="ok"><span>Monto aprobado</span><b>${usd(S.ap)}</b></div><div class="full"><span>Diferencia a pagar por el asegurado</span><b>${usd(S.df)}</b></div></div>
+<button class="primary" id="go">Aprobar y notificar</button><button class="ghost" id="bk">Atrás</button>`;
+$("bk").onclick=()=>{S.step=1;render()};$("go").onclick=()=>{S.step=3;render()};
+}
+else{
+a.innerHTML=`<div class="done"><div class="check" aria-hidden="true">✓</div><h1>Preaprobación emitida</h1><p class="code">CÓDIGO ${S.code}</p>
+<div class="mail"><header>Para: ${esc(S.email)}<br>Asunto: Preaprobación ${S.code} · ${esc(S.cli.n)}</header>
+<div>Hola ${esc(S.user)}, la solicitud fue aprobada.<br>Procedimiento: ${S.proc.n}<br>Diagnóstico: ${esc(S.icd.c)} · ${esc(S.icd.d)}<br>Hospital: ${esc(S.hosp)}<br>Póliza: ${S.cli.p}<br>Aprobado: ${usd(S.ap)}<br>Diferencia a pagar: ${usd(S.df)}<br>${S.approver?`Aprobado por: ${S.approver} (caso ${S.caseNo})`:"Aprobado automáticamente"}</div></div>
+<p class="note">Vista previa de la notificación. En producción se enviaría desde Salesforce.</p>
+<button class="primary" id="nw">Nueva solicitud</button></div>`;
+$("nw").onclick=reset;
+}}
+render();
+</script>
+
+</body></html>

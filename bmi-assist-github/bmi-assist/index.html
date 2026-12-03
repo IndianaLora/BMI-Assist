@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BMI ASSISTANT</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* VOICE: servicio al cliente BMI, claro y cercano
+   IDEA: el mismo "app" de Preaprobación en línea, ahora como asistente conversacional
+   PICTURE: la ventana de chat es la pieza principal
+   COLOUR and TYPE: tokens idénticos al artefacto original (azul BMI, Sora + Figtree)
+   LAYOUT: una columna centrada tipo app, barra azul BMI, tarjeta blanca */
+:root{color-scheme:light;--bmi:#0047BB;--bmi-ink:#00338A;--bg:#F3F5F8;--card:#FFFFFF;--fg:#0E1116;--muted:#5B6472;--line:#DCE1E8;--soft:#EEF2F7;--ok:#127A4B;--ok-bg:#E3F4EB;--err:#B42318;--err-bg:#FDECEA;--warn:#8A5A00;--warn-bg:#FFF6E0;--warn-line:#F0D9A0;--info-bg:#E6EEFB;--on-bmi:#FFFFFF;
+--display:"Sora",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bmi:#3B7BEA;--bmi-ink:#8CB3F5;--bg:#0D1117;--card:#161B24;--fg:#EEF1F5;--muted:#9AA4B2;--line:#2A3240;--soft:#1E2531;--ok:#5FD39A;--ok-bg:#12301F;--err:#F2877D;--err-bg:#3A1A17;--warn:#F0B95A;--warn-bg:#2E2412;--warn-line:#5A4419;--info-bg:#17284A;color-scheme:dark}}
+:root[data-theme="dark"]{--bmi:#3B7BEA;--bmi-ink:#8CB3F5;--bg:#0D1117;--card:#161B24;--fg:#EEF1F5;--muted:#9AA4B2;--line:#2A3240;--soft:#1E2531;--ok:#5FD39A;--ok-bg:#12301F;--err:#F2877D;--err-bg:#3A1A17;--warn:#F0B95A;--warn-bg:#2E2412;--warn-line:#5A4419;--info-bg:#17284A;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;padding:32px 16px;overflow-x:clip}
+.app{max-width:560px;margin:0 auto}
+.top{background:var(--bmi);color:var(--on-bmi);border-radius:14px 14px 0 0;padding:18px 20px}
+.brand{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.brand b{font-family:var(--display);font-weight:600;font-size:clamp(16px,4.6vw,20px);letter-spacing:.2px;line-height:1.2}
+.brand{align-items:center}
+.mark{display:flex;align-items:center;flex:none}
+.mark img{height:30px;width:auto;display:block}
+.logo{display:flex;align-items:baseline;gap:6px}.logo em{font-style:normal;font-family:var(--display);font-weight:500;font-size:16px;opacity:.9}
+.logo img{height:26px;width:auto;display:block}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;font-size:12px}
+.crumbs button{background:rgba(255,255,255,.16);color:var(--on-bmi);border:0;border-radius:999px;padding:4px 10px;font:inherit;cursor:pointer}
+.crumbs button[aria-current]{background:#fff;color:#00338A;font-weight:600;cursor:default}
+.crumbs i{font-style:normal;opacity:.7;align-self:center}
+.panel{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:20px}
+.chat{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.chead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-weight:600;font-size:12px;position:relative;flex:none}
+.av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid var(--soft)}
+.chead b{display:block;font-size:14px;font-weight:600}.chead small{font-size:12px;color:var(--muted)}
+.log{height:min(520px,62vh);min-height:360px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--card)}
+.msg{max-width:86%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;animation:pop .2s ease}
+.msg.bot{background:var(--soft);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--bmi);color:var(--on-bmi);align-self:flex-end;border-bottom-right-radius:4px}
+.msg .who{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.msg time{display:block;font-size:11px;opacity:.7;margin-top:2px}
+.msg p{margin:0 0 6px}.msg p:last-of-type{margin-bottom:0}
+.msg a{color:var(--bmi-ink);font-weight:600}
+.sys{align-self:center;font-size:12px;color:var(--muted);text-align:center}
+.list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.item{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.ic{flex:none;min-width:34px;height:24px;border-radius:6px;background:var(--info-bg);color:var(--bmi-ink);display:grid;place-items:center;font-size:10px;font-weight:600;letter-spacing:.03em;padding:0 5px}
+.ic.pdf{background:var(--err-bg);color:var(--err)}
+.item div{flex:1;font-size:13px;line-height:1.35}
+.item small{display:block;color:var(--muted);font-size:12px}
+.item a{font-size:13px;white-space:nowrap}
+.item small a{white-space:normal;overflow-wrap:anywhere}
+.item .cp{flex:none;border:0;background:var(--bmi);color:var(--on-bmi);font-weight:600;border-radius:6px;font:inherit;font-size:12px;padding:4px 8px;cursor:pointer}
+.tip{margin-top:6px;font-size:13px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:6px 10px}
+.typing{align-self:flex-start;background:var(--soft);border-radius:14px;padding:12px 14px;display:flex;gap:4px}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bl 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+.opts{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-top:1px solid var(--line);min-height:62px;background:var(--card)}
+.opts button{width:100%;min-height:44px;background:var(--bmi);color:var(--on-bmi);border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;font-size:14px;text-align:left;cursor:pointer}
+.opts button:hover{filter:brightness(1.08)}
+.opts button.back{background:none;color:var(--fg);border:1px solid var(--line);font-weight:500;text-align:center;min-height:42px}
+.opts button.back:hover{filter:none;background:var(--soft)}
+.opts button:focus-visible,.crumbs button:focus-visible,.ghost:focus-visible{outline:2px solid var(--bmi);outline-offset:2px}
+.wait{font-size:13px;color:var(--muted);align-self:center}
+.pre{display:flex;flex-direction:column;gap:12px}
+.prebar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.prebar b{font-family:var(--display);font-weight:600;font-size:16px}
+.ghost{height:40px;background:none;color:var(--fg);border:1px solid var(--line);border-radius:8px;font:inherit;padding:0 14px;cursor:pointer}
+.frame{width:100%;height:min(1040px,86vh);min-height:620px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
+@media (prefers-reduced-motion:reduce){.typing span,.msg{animation:none}}
+@media (max-width:420px){body{padding:16px 10px}.panel{padding:12px}.msg{max-width:94%}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand"><span class="logo"><b>BMI ASSISTANT</b></span><span class="mark"><img src="logo-blanco.png" alt="BMI"></span></div>
+    <nav class="crumbs" id="crumbs" aria-label="Ubicación"></nav>
+  </div>
+  <div class="panel">
+    <section class="chat" id="chatView">
+      <div class="chead"><div class="av" aria-hidden="true">IA</div><div><b>BMI ASSISTANT</b><small>Respuesta automática · Disponible 24/7</small></div></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="opts" id="op"></div>
+    </section>
+    <section class="pre" id="preView" hidden>
+      <div class="prebar"><b>Preautorizar consulta</b><button class="ghost" id="preBack">← Volver al asistente</button></div>
+      <iframe class="frame" id="preFrame" title="BMI Preaprobación en línea"></iframe>
+    </section>
+  </div>
+  <p class="foot">Prototipo demo. Los enlaces y documentos son los oficiales indicados en el flujo; la preautorización en línea usa datos de ejemplo.</p>
+</div>
+
+<script>
+{
+const SUPPORT={t:"contact",items:[["Correo","soportepremierrd@bmicos.com","mail"],["Teléfono","849-200-1617 Ext. 2","tel"]]};
+const contactMsg=["Puedes comunicarte con un representante de BMI por estas vías:",SUPPORT];
+const MENU=[
+ {id:"rec",label:"Reclamos",intro:"Con gusto te ayudo con tus reclamos. ¿Qué necesitas?",subs:[
+  {label:"Presentar una reclamación de salud",msg:["Puedes presentar tu reclamación por cualquiera de estas vías:",{t:"contact",items:[["Correo","reclamacionessaludrd@bmicos.com","mail"]]},{t:"links",items:[["Portal web BMI","Presentar un reclamo en línea","https://www.bmicos.com/reclamos/reclamos-salud/presentar-un-reclamo/"],["App BMI Next · Android","Google Play","https://play.google.com/store/apps/details?id=com.bmicos.bminext&pcampaignid=web_share"],["App BMI Next · iOS","App Store","https://apps.apple.com/us/app/bmi-next/id6742893287"]]}]},
+  {label:"Formulario de reclamaciones",msg:["Aquí tienes el formulario de reclamo para pólizas locales:",{t:"docs",items:[["Formulario de Reclamo pólizas Locales","PDF · 2 páginas","formulario-reclamo-polizas-locales.pdf"]]}]},
+  {label:"Actualizar información de pago",msg:["Completa el formulario de transferencia bancaria:",{t:"docs",items:[["Formulario de Transferencia Bancaria","PDF · 1 página","formulario-transferencia-bancaria.pdf"]]},{t:"tip",h:"Una vez completado y firmado, remítelo al correo indicado:"},{t:"contact",items:[["Enviar a","soportepremierrd@bmicos.com","mail"]]}]},
+  {label:"¿Cómo someter un reclamo?",msg:["Esta guía explica paso a paso cómo someter un reclamo, los documentos requeridos y los tiempos de respuesta:",{t:"docs",items:[["Guía Departamento de Reclamos","PDF · 1 página","guia-departamento-reclamos.pdf"]]}]},
+  {label:"Contactar a un representante",msg:contactMsg}]},
+ {id:"aut",label:"Autorizaciones médicas",intro:"Te ayudo con tus autorizaciones médicas. ¿Qué deseas hacer?",subs:[
+  {label:"Solicitar una autorización",msg:["Puedes solicitar tu autorización por cualquiera de estas vías:",{t:"contact",items:[["Correo","preautorizacionesrd@bmicos.com","mail"],["WhatsApp","809-507-6650","wa"],["Teléfono","849-200-1617 Ext. 1","tel"]]}]},
+  {label:"Preautorizar consulta",pre:true},
+  {label:"Consultar proveedores en red",msg:["Consulta los médicos, clínicas y centros de nuestra red en el directorio médico:",{t:"links",items:[["Directorio médico BMI Next","directoriomedico.bminext.com","https://directoriomedico.bminext.com/"]]}]},
+  {label:"Servicios en el exterior",msg:["BMI ACCESS te acompaña con atenciones médicas fuera del país. Aquí tienes la información:",{t:"docs",items:[["BMI ACCESS · Servicios en el exterior","PDF · 1 página","bmi-access-servicios-exterior.pdf"]]}]},
+  {label:"Guía de autorizaciones",msg:["Esta guía detalla qué servicios requieren preautorización, la documentación necesaria y los tiempos de respuesta:",{t:"docs",items:[["Guía Departamento para Preautorizaciones","PDF · 1 página","guia-preautorizaciones.pdf"]]}]},
+  {label:"Contactar a un representante",msg:contactMsg}]},
+ {id:"pag",label:"Pagos y cobros",intro:"Te ayudo con tus pagos y cobros. ¿Qué necesitas?",subs:[
+  {label:"Realizar pago",msg:["Para realizar tu pago, escríbele al departamento de cobros:",{t:"contact",items:[["Correo","cobrosrd@bmicompanies.com","mail"]]}]},
+  {label:"Consultar balance",msg:["Para consultar el balance de tu póliza, comunícate con cobros:",{t:"contact",items:[["Correo","cobrosrd@bmicompanies.com","mail"],["Teléfono","829-760-3150","tel"]]}]},
+  {label:"Autorización de pago recurrente",msg:["Para activar el pago automático, completa este formulario:",{t:"docs",items:[["Autorización de Pago Automático","PDF · 1 página","autorizacion-pago-automatico.pdf"]]},{t:"tip",h:"Una vez completado y firmado, remítelo al correo indicado:"},{t:"contact",items:[["Enviar a","cobrosrd@bmicompanies.com","mail"]]}]},
+  {label:"Contactar a un representante",msg:contactMsg}]},
+ {id:"otr",label:"Otros",intro:"¿En qué más puedo ayudarte?",subs:[
+  {label:"Información de nuestros productos",msg:["Conoce nuestros seguros de salud en República Dominicana:",{t:"links",items:[["Seguros de salud BMI","bmicompanies.com/dominicana/salud","https://www.bmicompanies.com/dominicana/salud"]]}]},
+  {label:"Solicitud de emisión",msg:["Para solicitar la emisión de una póliza, completa estos dos documentos:",{t:"docs",items:[["Solicitud de Seguro","PDF · 7 páginas","solicitud-de-seguro.pdf"],["Solicitud de Salud GMM","PDF · 4 páginas","solicitud-salud-gmm.pdf"]]},{t:"tip",h:"Una vez completados y firmados, remítelos al correo indicado:"},{t:"contact",items:[["Enviar a","soportepremierrd@bmicos.com","mail"]]}]},
+  {label:"Cotizador de seguro",msg:["Cotiza tu seguro en línea en pocos minutos:",{t:"links",items:[["Cotizador BMI","bmicompanies.com/dominicana/cotizador","https://www.bmicompanies.com/dominicana/cotizador"]]}]},
+  {label:"Contactar a un representante",msg:contactMsg}]}
+];
+
+const $=id=>document.getElementById(id);
+const log=$("log"),op=$("op"),crumbs=$("crumbs");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const now=()=>new Date().toLocaleTimeString("es-DO",{hour:"numeric",minute:"2-digit"});
+let run=0,cur=null;
+
+function block(b){
+ if(typeof b==="string")return `<p>${esc(b)}</p>`;
+ if(b.t==="tip")return `<div class="tip">${esc(b.h)}</div>`;
+ if(b.t==="docs")return `<ul class="list">${b.items.map(([n,m,f])=>`<li class="item"><span class="ic pdf">PDF</span><div>${esc(n)}<small>${esc(m)}</small></div><a href="docs/${f}" target="_blank" rel="noopener">Abrir</a></li>`).join("")}</ul>`;
+ if(b.t==="links")return `<ul class="list">${b.items.map(([n,m,u])=>`<li class="item"><span class="ic">WEB</span><div>${esc(n)}<small>${esc(m)}</small></div><a href="${esc(u)}" target="_blank" rel="noopener">Ir ↗</a></li>`).join("")}</ul>`;
+ if(b.t==="contact")return `<ul class="list">${b.items.map(([n,v,k])=>{
+  const tag=k==="mail"?"MAIL":k==="wa"?"WS":"TEL";
+  const href=k==="mail"?"mailto:"+v:k==="wa"?"https://wa.me/1"+v.replace(/\D/g,""):"tel:+1"+v.split(" ")[0].replace(/\D/g,"");
+  const tgt=k==="wa"?' target="_blank" rel="noopener"':"";
+  return `<li class="item"><span class="ic">${tag}</span><div>${esc(n)}<small><a href="${esc(href)}"${tgt}>${esc(v)}</a></small></div><button type="button" class="cp" data-v="${esc(v)}">Copiar</button></li>`}).join("")}</ul>`;
+ return "";
+}
+function add(cls,html){const d=document.createElement("div");d.className=cls;d.innerHTML=html;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+async function say(parts){
+ const t=run;op.innerHTML='<span class="wait">El asistente está escribiendo…</span>';
+ const ty=add("typing","<span></span><span></span><span></span>");
+ const len=parts.map(p=>typeof p==="string"?p.length:60).reduce((a,b)=>a+b,0);
+ await sleep(RM?250:Math.min(600+len*9,1800));ty.remove();if(t!==run)return false;
+ add("msg bot",`<span class="who">BMI ASSISTANT</span>${parts.map(block).join("")}<time>${now()}</time>`);return true;
+}
+function me(txt){add("msg me",esc(txt)+`<time>${now()}</time>`)}
+function choose(list){
+ op.innerHTML="";
+ list.forEach(([label,fn,cls])=>{const b=document.createElement("button");b.type="button";b.textContent=label;if(cls)b.className=cls;
+  b.onclick=()=>{op.innerHTML="";me(label.replace(/^← /,""));fn()};op.appendChild(b)});
+}
+function setCrumbs(sec,sub){
+ const c=[["Menú principal",sec?mainMenu:null]];
+ if(sec)c.push([sec.label,sub?()=>{me("Volver a "+sec.label);openSection(sec,true)}:null]);
+ if(sub)c.push([sub,null]);
+ crumbs.innerHTML="";
+ c.forEach(([l,fn],i)=>{if(i){const s=document.createElement("i");s.textContent="›";crumbs.appendChild(s)}
+  const b=document.createElement("button");b.type="button";b.textContent=l;
+  if(!fn)b.setAttribute("aria-current","page");else b.onclick=()=>{if(l==="Menú principal")me("Menú principal");fn()};crumbs.appendChild(b)});
+}
+async function mainMenu(again){
+ run++;cur=null;setCrumbs();
+ if(!await say([again?"¿Hay algo más en lo que pueda ayudarte?":"Selecciona una de las opciones del menú principal:"]))return;
+ choose(MENU.map((s,i)=>[`${i+1}. ${s.label}`,()=>openSection(s)]));
+}
+async function openSection(s,back){
+ run++;cur=s;setCrumbs(s);
+ if(!await say([back?`Volvimos a ${s.label}. ¿Qué otra opción necesitas?`:s.intro]))return;
+ choose([...s.subs.map((x,i)=>[`${i+1}. ${x.label}`,()=>openSub(s,x)]),["← Volver al menú anterior",()=>mainMenu(true),"back"]]);
+}
+async function openSub(s,x){
+ run++;setCrumbs(s,x.label);
+ if(x.pre){
+  if(!await say(["Perfecto. Te llevo a la preautorización en línea, donde puedes validar la cobertura de la consulta al momento."]))return;
+  await sleep(RM?100:500);showPre();
+  choose([["Abrir preautorización de nuevo",showPre],["← Volver al menú anterior",()=>openSection(s,true),"back"],["Menú principal",()=>mainMenu(true),"back"]]);
+  return;
+ }
+ if(!await say(x.msg))return;
+ choose([["← Volver al menú anterior",()=>openSection(s,true),"back"],["Menú principal",()=>mainMenu(true),"back"]]);
+}
+function showPre(){
+ const f=$("preFrame");if(!f.getAttribute("src"))f.src="preautorizar.html";
+ $("chatView").hidden=true;$("preView").hidden=false;$("preBack").focus();
+}
+$("preBack").onclick=()=>{$("preView").hidden=true;$("chatView").hidden=false;add("sys","Regresaste de la preautorización en línea");log.scrollTop=log.scrollHeight};
+log.addEventListener("click",async e=>{const b=e.target.closest(".cp");if(!b)return;
+ try{await navigator.clipboard.writeText(b.dataset.v);b.textContent="Copiado"}catch(_){b.textContent="Selecciona y copia"}
+ setTimeout(()=>b.textContent="Copiar",1600)});
+
+(async()=>{
+ add("sys","Hoy · "+now());
+ if(!await say(["¡Hola! Soy BMI ASSISTANT, el asistente virtual de BMI. Puedo ayudarte con reclamos, autorizaciones médicas, pagos y cobros, y otras consultas."]))return;
+ mainMenu();
+})();
+}
+</script>
+</body>
+</html>
